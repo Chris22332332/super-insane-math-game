@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Files - Google Drive</title> <link rel="icon" type="image/x-icon" href="https://ssl.gstatic.com/docs/doclist/images/drive_2020q4_32dp.png">
+    <style>
+        :root { --bg: #0f0f0f; --accent: #a3ff00; --text: #eee; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+        
+        /* STEALTH NAVBAR */
+        #nav { display: flex; align-items: center; padding: 10px 20px; background: #1a1a1a; border-bottom: 2px solid var(--accent); gap: 15px; z-index: 100; }
+        #url-bar { flex-grow: 1; background: #000; border: 1px solid #444; color: var(--accent); padding: 12px; border-radius: 8px; outline: none; font-size: 14px; transition: 0.3s; }
+        #url-bar:focus { border-color: var(--accent); box-shadow: 0 0 10px var(--accent); }
+        
+        button { background: var(--accent); border: none; padding: 10px 20px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        button:hover { transform: scale(1.05); filter: brightness(1.2); }
+        .panic-btn { background: #ff4444; color: white; }
+
+        /* TAB SYSTEM */
+        #tab-container { display: flex; background: #111; padding: 5px 20px 0; gap: 5px; }
+        .tab { padding: 8px 20px; background: #222; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 12px; border: 1px solid #333; border-bottom: none; }
+        .tab.active { background: var(--accent); color: #000; font-weight: bold; }
+
+        /* CONTENT AREA */
+        #content { flex-grow: 1; position: relative; background: #fff; }
+        iframe { width: 100%; height: 100%; border: none; display: none; }
+        iframe.active { display: block; }
+
+        /* GAME DRAWER */
+        #game-grid { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 50; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); padding: 20px; gap: 20px; overflow-y: auto; }
+        .game-card { background: #1a1a1a; border: 1px solid #333; border-radius: 12px; padding: 10px; text-align: center; cursor: pointer; transition: 0.3s; }
+        .game-card:hover { border-color: var(--accent); background: #222; }
+        .game-card img { width: 100%; border-radius: 8px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="nav">
+        <div style="font-weight: bold; color: var(--accent);">GHOST_v2</div>
+        <input type="text" id="url-bar" placeholder="Enter URL or Search... (Use https:// for direct links)">
+        <button onclick="launchURL()">LAUNCH</button>
+        <button onclick="toggleGames()">GAMES</button>
+        <button class="panic-btn" onclick="panic()">PANIC (ESC)</button>
+    </div>
+
+    <div id="tab-container">
+        <div class="tab active" onclick="switchTab('browser')">BROWSER</div>
+        <div class="tab" onclick="switchTab('games')">GAME HUB</div>
+    </div>
+
+    <div id="content">
+        <iframe id="browser-frame" class="active" src="https://www.bing.com"></iframe>
+        
+        <div id="game-grid" class="hidden" style="display:none;">
+            <div class="game-card" onclick="loadGame('https://re-unblocked.github.io/3-t-g/')">
+                <img src="https://via.placeholder.com/150/a3ff00/000000?text=Run+3" alt="Game">
+                <span>Run 3</span>
+            </div>
+            <div class="game-card" onclick="loadGame('https://slope-game.github.io/')">
+                <img src="https://via.placeholder.com/150/a3ff00/000000?text=Slope" alt="Game">
+                <span>Slope</span>
+            </div>
+            <div class="game-card" onclick="loadGame('https://shady-shack.github.io/')">
+                <img src="https://via.placeholder.com/150/a3ff00/000000?text=1v1.LOL" alt="Game">
+                <span>1v1.LOL</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const urlBar = document.getElementById('url-bar');
+        const browserFrame = document.getElementById('browser-frame');
+        const gameGrid = document.getElementById('game-grid');
+
+        function launchURL() {
+            let val = urlBar.value.trim();
+            if (!val) return;
+
+            // If it's not a URL, search Bing
+            if (!val.includes('.') || val.includes(' ')) {
+                browserFrame.src = "https://www.bing.com/search?q=" + encodeURIComponent(val);
+            } else {
+                if (!val.startsWith('http')) val = 'https://' + val;
+                // USE A PROXY PREFIX (This helps bypass some frame blocks)
+                browserFrame.src = "https://api.allorigins.win/raw?url=" + encodeURIComponent(val);
+            }
+            switchTab('browser');
+        }
+
+        function loadGame(url) {
+            browserFrame.src = url;
+            switchTab('browser');
+            toggleGames();
+        }
+
+        function switchTab(type) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            if (type === 'browser') {
+                document.querySelectorAll('.tab')[0].classList.add('active');
+                browserFrame.classList.add('active');
+                gameGrid.style.display = 'none';
+            } else {
+                document.querySelectorAll('.tab')[1].classList.add('active');
+                browserFrame.classList.remove('active');
+                gameGrid.style.display = 'grid';
+            }
+        }
+
+        function toggleGames() {
+            const isHidden = gameGrid.style.display === 'none';
+            gameGrid.style.display = isHidden ? 'grid' : 'none';
+            browserFrame.style.display = isHidden ? 'none' : 'block';
+        }
+
+        function panic() {
+            window.location.href = "https://classroom.google.com";
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') panic();
+            if (e.key === 'Enter' && document.activeElement === urlBar) launchURL();
+        });
+    </script>
+</body>
+</html>
